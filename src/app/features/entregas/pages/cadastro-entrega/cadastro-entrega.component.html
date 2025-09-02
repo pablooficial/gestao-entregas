@@ -1,0 +1,433 @@
+<!-- Header da página -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Nova Entrega</h1>
+        <p>Cadastre uma nova entrega no sistema</p>
+      </div>
+      <div class="header-actions">
+        <p-button
+          label="Voltar"
+          icon="pi pi-arrow-left"
+          routerLink="/entregas"
+          severity="secondary"
+          [outlined]="true"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="form-container">
+    <p-card styleClass="form-card">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <i class="pi pi-plus-circle" aria-hidden="true"></i>
+          <span>Dados da Entrega</span>
+        </div>
+      </ng-template>
+
+      <form [formGroup]="entregaForm" (ngSubmit)="onSubmit()" class="entrega-form">
+        <!-- Dados do Cliente -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-user" aria-hidden="true"></i>
+            Dados do Cliente
+          </h3>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="clienteNome" class="form-label">Nome Completo *</label>
+              <input
+                pInputText
+                id="clienteNome"
+                formControlName="clienteNome"
+                placeholder="Digite o nome completo"
+                [class.ng-invalid]="isFieldInvalid('clienteNome')"
+                [class.ng-dirty]="isFieldInvalid('clienteNome')"
+              />
+              <small
+                class="p-error"
+                *ngIf="entregaForm.get('clienteNome')?.invalid && entregaForm.get('clienteNome')?.touched"
+              >
+                Nome é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="clienteEmail" class="form-label">E-mail *</label>
+              <input
+                pInputText
+                id="clienteEmail"
+                type="email"
+                formControlName="clienteEmail"
+                placeholder="Digite o e-mail"
+                [class.ng-invalid]="isFieldInvalid('clienteEmail')"
+                [class.ng-dirty]="isFieldInvalid('clienteEmail')"
+              />
+              <small
+                class="p-error"
+                *ngIf="entregaForm.get('clienteEmail')?.invalid && entregaForm.get('clienteEmail')?.touched"
+              >
+                E-mail válido é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="clienteTelefone" class="form-label">Telefone *</label>
+              <input
+                pInputText
+                id="clienteTelefone"
+                formControlName="clienteTelefone"
+                placeholder="(11) 99999-9999"
+                [class.ng-invalid]="isFieldInvalid('clienteTelefone')"
+                [class.ng-dirty]="isFieldInvalid('clienteTelefone')"
+              />
+              <small
+                class="p-error"
+                *ngIf="entregaForm.get('clienteTelefone')?.invalid && entregaForm.get('clienteTelefone')?.touched"
+              >
+                Telefone é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="clienteDocumento" class="form-label">CPF/CNPJ</label>
+              <input
+                pInputText
+                id="clienteDocumento"
+                formControlName="clienteDocumento"
+                placeholder="Digite o CPF ou CNPJ"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Endereço de Entrega -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            Endereço de Entrega
+          </h3>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="logradouro" class="form-label">Logradouro *</label>
+              <input
+                pInputText
+                id="logradouro"
+                formControlName="logradouro"
+                placeholder="Rua, Avenida, etc."
+                [class.ng-invalid]="isFieldInvalid('logradouro')"
+                [class.ng-dirty]="isFieldInvalid('logradouro')"
+              />
+              <small
+                class="p-error"
+                *ngIf="entregaForm.get('logradouro')?.invalid && entregaForm.get('logradouro')?.touched"
+              >
+                Logradouro é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="numero" class="form-label">Número *</label>
+              <input
+                pInputText
+                id="numero"
+                formControlName="numero"
+                placeholder="123"
+                [class.ng-invalid]="isFieldInvalid('numero')"
+                [class.ng-dirty]="isFieldInvalid('numero')"
+              />
+              <small class="p-error" *ngIf="entregaForm.get('numero')?.invalid && entregaForm.get('numero')?.touched">
+                Número é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="complemento" class="form-label">Complemento</label>
+              <input pInputText id="complemento" formControlName="complemento" placeholder="Apartamento, sala, etc." />
+            </div>
+
+            <div class="form-field">
+              <label for="bairro" class="form-label">Bairro *</label>
+              <input
+                pInputText
+                id="bairro"
+                formControlName="bairro"
+                placeholder="Digite o bairro"
+                [class.ng-invalid]="isFieldInvalid('bairro')"
+                [class.ng-dirty]="isFieldInvalid('bairro')"
+              />
+              <small class="p-error" *ngIf="entregaForm.get('bairro')?.invalid && entregaForm.get('bairro')?.touched">
+                Bairro é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="cidade" class="form-label">Cidade *</label>
+              <input
+                pInputText
+                id="cidade"
+                formControlName="cidade"
+                placeholder="Digite a cidade"
+                [class.ng-invalid]="isFieldInvalid('cidade')"
+                [class.ng-dirty]="isFieldInvalid('cidade')"
+              />
+              <small class="p-error" *ngIf="entregaForm.get('cidade')?.invalid && entregaForm.get('cidade')?.touched">
+                Cidade é obrigatória
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="estado" class="form-label">Estado *</label>
+              <p-dropdown
+                id="estado"
+                [options]="estadosOptions"
+                formControlName="estado"
+                placeholder="Selecione o estado"
+                [class.ng-invalid]="isFieldInvalid('estado')"
+                [class.ng-dirty]="isFieldInvalid('estado')"
+                [style]="{ width: '100%' }"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="entregaForm.get('estado')?.invalid && entregaForm.get('estado')?.touched">
+                Estado é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="cep" class="form-label">CEP *</label>
+              <input
+                pInputText
+                id="cep"
+                formControlName="cep"
+                placeholder="00000-000"
+                [class.ng-invalid]="isFieldInvalid('cep')"
+                [class.ng-dirty]="isFieldInvalid('cep')"
+              />
+              <small class="p-error" *ngIf="entregaForm.get('cep')?.invalid && entregaForm.get('cep')?.touched">
+                CEP válido é obrigatório
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dados do Produto -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-box" aria-hidden="true"></i>
+            Dados do Produto
+          </h3>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="produtoNome" class="form-label">Nome do Produto *</label>
+              <input
+                pInputText
+                id="produtoNome"
+                formControlName="produtoNome"
+                placeholder="Digite o nome do produto"
+                [class.ng-invalid]="isFieldInvalid('produtoNome')"
+                [class.ng-dirty]="isFieldInvalid('produtoNome')"
+              />
+              <small
+                class="p-error"
+                *ngIf="entregaForm.get('produtoNome')?.invalid && entregaForm.get('produtoNome')?.touched"
+              >
+                Nome do produto é obrigatório
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="produtoDescricao" class="form-label">Descrição</label>
+              <textarea
+                pInputTextarea
+                id="produtoDescricao"
+                formControlName="produtoDescricao"
+                placeholder="Descreva o produto..."
+                [rows]="3"
+              ></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="produtoPeso" class="form-label">Peso (kg)</label>
+              <p-inputNumber
+                id="produtoPeso"
+                formControlName="produtoPeso"
+                placeholder="0.0"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                suffix=" kg"
+                [style]="{ width: '100%' }"
+              ></p-inputNumber>
+            </div>
+
+            <div class="form-field">
+              <label for="produtoValor" class="form-label">Valor do Produto *</label>
+              <p-inputNumber
+                id="produtoValor"
+                formControlName="produtoValor"
+                placeholder="0.00"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                prefix="R$ "
+                [style]="{ width: '100%' }"
+                [class.ng-invalid]="isFieldInvalid('produtoValor')"
+                [class.ng-dirty]="isFieldInvalid('produtoValor')"
+              ></p-inputNumber>
+              <small
+                class="p-error"
+                *ngIf="entregaForm.get('produtoValor')?.invalid && entregaForm.get('produtoValor')?.touched"
+              >
+                Valor é obrigatório
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configurações da Entrega -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-cog" aria-hidden="true"></i>
+            Configurações da Entrega
+          </h3>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="dataEstimadaEntrega" class="form-label">Data Estimada de Entrega *</label>
+              <p-calendar
+                id="dataEstimadaEntrega"
+                formControlName="dataEstimadaEntrega"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [minDate]="minDate"
+                placeholder="Selecione a data"
+                [class.ng-invalid]="isFieldInvalid('dataEstimadaEntrega')"
+                [class.ng-dirty]="isFieldInvalid('dataEstimadaEntrega')"
+                [style]="{ width: '100%' }"
+              ></p-calendar>
+              <small
+                class="p-error"
+                *ngIf="
+                  entregaForm.get('dataEstimadaEntrega')?.invalid && entregaForm.get('dataEstimadaEntrega')?.touched
+                "
+              >
+                Data estimada é obrigatória
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="prioridade" class="form-label">Prioridade</label>
+              <p-dropdown
+                id="prioridade"
+                [options]="prioridadeOptions"
+                formControlName="prioridade"
+                placeholder="Selecione a prioridade"
+                [style]="{ width: '100%' }"
+              ></p-dropdown>
+            </div>
+
+            <div class="form-field">
+              <label for="valorFrete" class="form-label">Valor do Frete</label>
+              <p-inputNumber
+                id="valorFrete"
+                formControlName="valorFrete"
+                placeholder="0.00"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                prefix="R$ "
+                [style]="{ width: '100%' }"
+              ></p-inputNumber>
+            </div>
+
+            <div class="form-field">
+              <label for="formaPagamento" class="form-label">Forma de Pagamento</label>
+              <p-dropdown
+                id="formaPagamento"
+                [options]="formaPagamentoOptions"
+                formControlName="formaPagamento"
+                placeholder="Selecione a forma de pagamento"
+                [style]="{ width: '100%' }"
+              ></p-dropdown>
+            </div>
+          </div>
+        </div>
+
+        <!-- Observações -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-comment" aria-hidden="true"></i>
+            Observações
+          </h3>
+
+          <div class="form-field">
+            <label for="observacoes" class="form-label">Observações Adicionais</label>
+            <textarea
+              pInputTextarea
+              id="observacoes"
+              formControlName="observacoes"
+              placeholder="Digite observações importantes sobre a entrega..."
+              [rows]="4"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Resumo -->
+        <div class="form-section summary-section">
+          <h3 class="section-title">
+            <i class="pi pi-calculator" aria-hidden="true"></i>
+            Resumo da Entrega
+          </h3>
+
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">Valor do Produto:</span>
+              <span class="summary-value">{{ entregaForm.get('produtoValor')?.value || 0 | currency : 'BRL' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Valor do Frete:</span>
+              <span class="summary-value">{{ entregaForm.get('valorFrete')?.value || 0 | currency : 'BRL' }}</span>
+            </div>
+            <div class="summary-item total">
+              <span class="summary-label">Valor Total:</span>
+              <span class="summary-value">{{ calcularValorTotal() | currency : 'BRL' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ações do Formulário -->
+        <div class="form-actions">
+          <p-button
+            label="Cancelar"
+            icon="pi pi-times"
+            severity="secondary"
+            [outlined]="true"
+            type="button"
+            (onClick)="cancelar()"
+          ></p-button>
+
+          <p-button
+            label="Salvar Entrega"
+            icon="pi pi-check"
+            severity="primary"
+            type="submit"
+            [loading]="loading()"
+            [disabled]="entregaForm.invalid || loading()"
+          ></p-button>
+        </div>
+      </form>
+    </p-card>
+  </div>
+</div>
+
+<!-- Toast para mensagens -->
+<p-toast></p-toast>
+
+
+
+
+
+
+

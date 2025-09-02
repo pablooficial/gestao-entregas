@@ -1,0 +1,351 @@
+<!-- Header da página -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Performance de Entregas</h1>
+        <p>Análise detalhada da performance e eficiência das entregas</p>
+      </div>
+      <div class="header-actions">
+        <p-inputGroup [style]="{ width: '200px' }">
+          <p-inputGroupAddon>
+            <i class="pi pi-calendar"></i>
+          </p-inputGroupAddon>
+          <p-dropdown
+            [options]="periodoOptions"
+            [(ngModel)]="periodoSelecionado"
+            placeholder="Selecionar período"
+            (onChange)="atualizarMetricas()"
+            [showClear]="true"
+            [filter]="true"
+            [style]="{ width: '100%' }"
+          ></p-dropdown>
+        </p-inputGroup>
+
+        <p-button
+          label="Gerar Relatório"
+          icon="pi pi-file-pdf"
+          severity="primary"
+          (onClick)="gerarRelatorio()"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- KPIs principais -->
+  <div class="kpis-grid">
+    <div class="kpi-card eficiencia">
+      <div class="kpi-header">
+        <h3>Eficiência Geral</h3>
+        <i class="pi pi-chart-line" aria-hidden="true"></i>
+      </div>
+      <div class="kpi-value">{{ metricasPerformance().eficienciaGeral }}%</div>
+      <div class="kpi-progress">
+        <p-progressBar
+          [value]="metricasPerformance().eficienciaGeral"
+          [showValue]="false"
+          [style]="{ height: '8px' }"
+        ></p-progressBar>
+      </div>
+      <div class="kpi-trend positive">
+        <i class="pi pi-arrow-up" aria-hidden="true"></i>
+        <span>+5% vs período anterior</span>
+      </div>
+      <div class="kpi-description">Taxa de sucesso das entregas</div>
+    </div>
+
+    <div class="kpi-card tempo">
+      <div class="kpi-header">
+        <h3>Tempo Médio</h3>
+        <i class="pi pi-clock" aria-hidden="true"></i>
+      </div>
+      <div class="kpi-value">
+        {{ metricasPerformance().tempoMedioEntrega }}h
+      </div>
+      <div class="kpi-trend positive">
+        <i class="pi pi-arrow-down" aria-hidden="true"></i>
+        <span>-12% vs período anterior</span>
+      </div>
+      <div class="kpi-description">Tempo médio de entrega</div>
+    </div>
+
+    <div class="kpi-card satisfacao">
+      <div class="kpi-header">
+        <h3>Satisfação</h3>
+        <i class="pi pi-star" aria-hidden="true"></i>
+      </div>
+      <div class="kpi-value">
+        {{ metricasPerformance().satisfacaoCliente }}/5
+      </div>
+      <div class="kpi-stars">
+        <i
+          class="pi pi-star-fill"
+          *ngFor="
+            let star of getStars(metricasPerformance()?.satisfacaoCliente || 0)
+          "
+        ></i>
+        <i
+          class="pi pi-star"
+          *ngFor="
+            let star of getEmptyStars(
+              metricasPerformance()?.satisfacaoCliente || 0
+            )
+          "
+        ></i>
+      </div>
+      <div class="kpi-description">Avaliação média dos clientes</div>
+    </div>
+
+    <div class="kpi-card produtividade">
+      <div class="kpi-header">
+        <h3>Produtividade</h3>
+        <i class="pi pi-users" aria-hidden="true"></i>
+      </div>
+      <div class="kpi-value">{{ metricasPerformance().produtividade }}/dia</div>
+      <div class="kpi-trend positive">
+        <i class="pi pi-arrow-up" aria-hidden="true"></i>
+        <span>+8% vs período anterior</span>
+      </div>
+      <div class="kpi-description">Entregas por entregador por dia</div>
+    </div>
+  </div>
+
+  <!-- Gráficos de Performance -->
+  <div class="charts-grid">
+    <!-- Gráfico de eficiência ao longo do tempo -->
+    <div class="chart-section">
+      <p-card styleClass="chart-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <h3>Eficiência ao Longo do Tempo</h3>
+            <p-inputGroup [style]="{ width: '150px' }">
+              <p-inputGroupAddon>
+                <i class="pi pi-chart-line"></i>
+              </p-inputGroupAddon>
+              <p-dropdown
+                [options]="tipoEficienciaOptions"
+                [(ngModel)]="tipoEficiencia"
+                (onChange)="atualizarGraficoEficiencia()"
+                [showClear]="true"
+                [filter]="true"
+                [style]="{ width: '100%' }"
+              ></p-dropdown>
+            </p-inputGroup>
+          </div>
+        </ng-template>
+
+        <div class="chart-container">
+          <p-chart
+            type="line"
+            [data]="dadosGraficoEficiencia()"
+            [options]="opcoesGraficoEficiencia"
+            [style]="{ width: '100%', height: '300px' }"
+          ></p-chart>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Gráfico de distribuição de tempo -->
+    <div class="chart-section">
+      <p-card styleClass="chart-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <h3>Distribuição de Tempo de Entrega</h3>
+          </div>
+        </ng-template>
+
+        <div class="chart-container">
+          <p-chart
+            type="bar"
+            [data]="dadosGraficoTempo()"
+            [options]="opcoesGraficoTempo"
+            [style]="{ width: '100%', height: '300px' }"
+          ></p-chart>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Gráfico de performance por região -->
+    <div class="chart-section">
+      <p-card styleClass="chart-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <h3>Performance por Região</h3>
+          </div>
+        </ng-template>
+
+        <div class="chart-container">
+          <p-chart
+            type="radar"
+            [data]="dadosGraficoRegiao()"
+            [options]="opcoesGraficoRegiao"
+            [style]="{ width: '100%', height: '300px' }"
+          ></p-chart>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Tabela de ranking de entregadores -->
+    <div class="chart-section full-width">
+      <p-card styleClass="chart-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <h3>Ranking de Entregadores</h3>
+            <p-inputGroup [style]="{ width: '180px' }">
+              <p-inputGroupAddon>
+                <i class="pi pi-sort-amount-down"></i>
+              </p-inputGroupAddon>
+              <p-dropdown
+                [options]="criterioRankingOptions"
+                [(ngModel)]="criterioRanking"
+                (onChange)="atualizarRanking()"
+                [showClear]="true"
+                [filter]="true"
+                [style]="{ width: '100%' }"
+              ></p-dropdown>
+            </p-inputGroup>
+          </div>
+        </ng-template>
+
+        <div class="table-container">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Entregador</th>
+                <th>Entregas</th>
+                <th>Eficiência</th>
+                <th>Tempo Médio</th>
+                <th>Satisfação</th>
+                <th>Pontuação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let entregador of rankingEntregadores(); let i = index"
+              >
+                <td>
+                  <div class="position-badge" [class]="getPositionClass(i + 1)">
+                    {{ i + 1 }}º
+                  </div>
+                </td>
+                <td>
+                  <div class="entregador-info">
+                    <div class="entregador-nome">{{ entregador.nome }}</div>
+                    <div class="entregador-veiculo">
+                      {{ entregador.veiculo }}
+                    </div>
+                  </div>
+                </td>
+                <td>{{ entregador.entregas }}</td>
+                <td>
+                  <div class="efficiency-bar">
+                    <span>{{ entregador.eficiencia }}%</span>
+                    <p-progressBar
+                      [value]="entregador.eficiencia"
+                      [showValue]="false"
+                      [style]="{ height: '6px' }"
+                    ></p-progressBar>
+                  </div>
+                </td>
+                <td>{{ entregador.tempoMedio }}h</td>
+                <td>
+                  <div class="rating">
+                    <span>{{ entregador.satisfacao }}/5</span>
+                    <div class="stars">
+                      <i
+                        class="pi pi-star-fill"
+                        *ngFor="let star of getStars(entregador.satisfacao)"
+                      ></i>
+                      <i
+                        class="pi pi-star"
+                        *ngFor="
+                          let star of getEmptyStars(entregador.satisfacao)
+                        "
+                      ></i>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <strong>{{ entregador.pontuacao }}</strong>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </p-card>
+    </div>
+  </div>
+
+  <!-- Métricas detalhadas -->
+  <div class="detailed-metrics">
+    <div class="metrics-grid">
+      <div class="metric-detail-card">
+        <div class="metric-header">
+          <h4>Entregas no Prazo</h4>
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
+        </div>
+        <div class="metric-value">
+          {{ metricasPerformance().entregasNoPrazo }}
+        </div>
+        <div class="metric-percentage">{{ calcularPercentualNoPrazo() }}%</div>
+        <div class="metric-description">do total de entregas</div>
+      </div>
+
+      <div class="metric-detail-card">
+        <div class="metric-header">
+          <h4>Entregas Atrasadas</h4>
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        </div>
+        <div class="metric-value">
+          {{ metricasPerformance().entregasAtrasadas }}
+        </div>
+        <div class="metric-percentage">
+          {{ calcularPercentualAtrasadas() }}%
+        </div>
+        <div class="metric-description">do total de entregas</div>
+      </div>
+
+      <div class="metric-detail-card">
+        <div class="metric-header">
+          <h4>Taxa de Devolução</h4>
+          <i class="pi pi-undo" aria-hidden="true"></i>
+        </div>
+        <div class="metric-value">
+          {{ metricasPerformance().taxaDevolucao }}%
+        </div>
+        <div class="metric-trend negative">
+          <i class="pi pi-arrow-up" aria-hidden="true"></i>
+          <span>+2% vs período anterior</span>
+        </div>
+        <div class="metric-description">entregas devolvidas</div>
+      </div>
+
+      <div class="metric-detail-card">
+        <div class="metric-header">
+          <h4>Utilização de Capacidade</h4>
+          <i class="pi pi-box" aria-hidden="true"></i>
+        </div>
+        <div class="metric-value">
+          {{ metricasPerformance().utilizacaoCapacidade }}%
+        </div>
+        <div class="metric-progress">
+          <p-progressBar
+            [value]="metricasPerformance().utilizacaoCapacidade"
+            [showValue]="false"
+            [style]="{ height: '8px' }"
+          ></p-progressBar>
+        </div>
+        <div class="metric-description">da capacidade total</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast para mensagens -->
+<p-toast></p-toast>
+
+<!-- Dialog de confirmação -->
+<p-confirmDialog></p-confirmDialog>

@@ -1,0 +1,337 @@
+<!-- Header da página -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Dashboard de Entregas</h1>
+        <p>Gerencie e acompanhe todas as suas entregas em tempo real</p>
+      </div>
+      <div class="header-actions">
+        <p-button
+          label="Nova Entrega"
+          icon="pi pi-plus"
+          routerLink="/entregas/nova"
+          severity="primary"
+          size="large"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Cards de estatísticas -->
+  <div class="stats-grid" *ngIf="estatisticas()">
+    <div class="stat-card total">
+      <div class="stat-icon">
+        <i class="pi pi-box" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">{{ estatisticas()?.total || 0 }}</div>
+        <div class="stat-label">Total de Entregas</div>
+      </div>
+    </div>
+
+    <div class="stat-card pendentes">
+      <div class="stat-icon">
+        <i class="pi pi-clock" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">{{ estatisticas()?.pendentes || 0 }}</div>
+        <div class="stat-label">Pendentes</div>
+      </div>
+    </div>
+
+    <div class="stat-card em-rota">
+      <div class="stat-icon">
+        <i class="pi pi-truck" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">{{ estatisticas()?.emRota || 0 }}</div>
+        <div class="stat-label">Em Rota</div>
+      </div>
+    </div>
+
+    <div class="stat-card entregues">
+      <div class="stat-icon">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">{{ estatisticas()?.entregues || 0 }}</div>
+        <div class="stat-label">Entregues</div>
+      </div>
+    </div>
+
+    <div class="stat-card valor-total">
+      <div class="stat-icon">
+        <i class="pi pi-dollar" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">
+          {{ estatisticas()?.valorTotal || 0 | currency : "BRL" }}
+        </div>
+        <div class="stat-label">Valor Total</div>
+      </div>
+    </div>
+
+    <div class="stat-card tempo-medio">
+      <div class="stat-icon">
+        <i class="pi pi-calendar" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">
+          {{ estatisticas()?.tempoMedioEntrega || 0 }} dias
+        </div>
+        <div class="stat-label">Tempo Médio</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros avançados -->
+  <div class="filters-section">
+    <p-card styleClass="filters-card">
+      <ng-template pTemplate="header">
+        <div class="filters-header">
+          <i class="pi pi-filter" aria-hidden="true"></i>
+          <span>Filtros Avançados</span>
+        </div>
+      </ng-template>
+
+      <div class="filters-grid">
+        <div class="filter-item">
+          <label for="busca" class="filter-label">Buscar</label>
+          <span class="p-input-icon-left" style="width: 100%">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              id="busca"
+              placeholder="Cliente, código ou rastreamento..."
+              [(ngModel)]="filtros().busca"
+              (input)="aplicarFiltros()"
+              style="width: 100%"
+            />
+          </span>
+        </div>
+
+        <div class="filter-item">
+          <label for="status" class="filter-label">Status</label>
+          <p-dropdown
+            [options]="statusOptions"
+            [(ngModel)]="filtros().status"
+            placeholder="Todos os status"
+            (onChange)="aplicarFiltros()"
+            optionLabel="label"
+            optionValue="value"
+            [style]="{ width: '100%' }"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item">
+          <label for="prioridade" class="filter-label">Prioridade</label>
+          <p-dropdown
+            [options]="prioridadeOptions"
+            [(ngModel)]="filtros().prioridade"
+            placeholder="Todas as prioridades"
+            (onChange)="aplicarFiltros()"
+            optionLabel="label"
+            optionValue="value"
+            [style]="{ width: '100%' }"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item">
+          <label for="cidade" class="filter-label">Cidade</label>
+          <input
+            pInputText
+            id="cidade"
+            placeholder="Filtrar por cidade..."
+            [(ngModel)]="filtros().cidade"
+            (input)="aplicarFiltros()"
+            style="width: 100%"
+          />
+        </div>
+
+        <div class="filter-actions">
+          <p-button
+            [style]="{ height: '50px' }"
+            label="Limpar Filtros"
+            icon="pi pi-times"
+            severity="secondary"
+            (onClick)="limparFiltros()"
+            [outlined]="true"
+          ></p-button>
+
+          <p-button
+            label="Aplicar"
+            icon="pi pi-check"
+            severity="primary"
+            (onClick)="aplicarFiltros()"
+          ></p-button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Tabela de entregas -->
+  <div class="table-section">
+    <p-card styleClass="table-card">
+      <ng-template pTemplate="header">
+        <div class="table-header">
+          <h3>Entregas Recentes</h3>
+          <p-button
+            label="Ver Todas"
+            icon="pi pi-external-link"
+            routerLink="/entregas/lista"
+            [outlined]="true"
+            severity="secondary"
+          ></p-button>
+        </div>
+      </ng-template>
+
+      <div class="table-container">
+        <p-table
+          [value]="entregasFiltradas()"
+          [loading]="loading()"
+          [paginator]="true"
+          [rows]="10"
+          [showCurrentPageReport]="true"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entregas"
+          [rowsPerPageOptions]="[5, 10, 20, 50]"
+          responsiveLayout="scroll"
+          [scrollable]="true"
+          scrollHeight="400px"
+          styleClass="p-datatable-sm"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="id" style="width: 100px">
+                Código <p-sortIcon field="id"></p-sortIcon>
+              </th>
+              <th pSortableColumn="codigoRastreamento" style="width: 150px">
+                Rastreamento
+                <p-sortIcon field="codigoRastreamento"></p-sortIcon>
+              </th>
+              <th pSortableColumn="cliente.nome" style="width: 200px">
+                Cliente <p-sortIcon field="cliente.nome"></p-sortIcon>
+              </th>
+              <th pSortableColumn="produto.nome" style="width: 200px">
+                Produto <p-sortIcon field="produto.nome"></p-sortIcon>
+              </th>
+              <th pSortableColumn="dataEnvio" style="width: 120px">
+                Data Envio <p-sortIcon field="dataEnvio"></p-sortIcon>
+              </th>
+              <th pSortableColumn="dataEstimadaEntrega" style="width: 140px">
+                Entrega Estimada
+                <p-sortIcon field="dataEstimadaEntrega"></p-sortIcon>
+              </th>
+              <th pSortableColumn="status" style="width: 120px">
+                Status <p-sortIcon field="status"></p-sortIcon>
+              </th>
+              <th pSortableColumn="prioridade" style="width: 100px">
+                Prioridade <p-sortIcon field="prioridade"></p-sortIcon>
+              </th>
+              <th style="width: 100px">Ações</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-entrega>
+            <tr>
+              <td>
+                <span class="codigo-entrega">{{ entrega.id }}</span>
+              </td>
+              <td>
+                <span class="codigo-rastreamento">{{
+                  entrega.codigoRastreamento
+                }}</span>
+              </td>
+              <td>
+                <div class="cliente-info">
+                  <div class="cliente-nome">{{ entrega.cliente.nome }}</div>
+                  <div class="cliente-contato">
+                    {{ entrega.cliente.telefone }}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="produto-info">
+                  <div class="produto-nome">{{ entrega.produto.nome }}</div>
+                  <div class="produto-valor" *ngIf="entrega.produto.valor">
+                    {{ entrega.produto.valor | currency : "BRL" }}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="data">{{
+                  entrega.dataEnvio | date : "dd/MM/yyyy"
+                }}</span>
+              </td>
+              <td>
+                <span
+                  class="data"
+                  [class.atrasada]="isEntregaAtrasada(entrega)"
+                >
+                  {{ entrega.dataEstimadaEntrega | date : "dd/MM/yyyy" }}
+                </span>
+              </td>
+              <td>
+                <p-tag
+                  [value]="entrega.status"
+                  [severity]="getStatusSeverity(entrega.status)"
+                  [style]="{ 'font-size': '0.8rem' }"
+                ></p-tag>
+              </td>
+              <td>
+                <p-tag
+                  [value]="entrega.prioridade"
+                  [severity]="getPrioridadeSeverity(entrega.prioridade)"
+                  [style]="{ 'font-size': '0.8rem' }"
+                ></p-tag>
+              </td>
+              <td>
+                <div class="acoes">
+                  <p-button
+                    icon="pi pi-eye"
+                    [routerLink]="['/entregas', entrega.id]"
+                    severity="info"
+                    size="small"
+                    [text]="true"
+                    pTooltip="Ver detalhes"
+                    aria-label="Ver detalhes da entrega"
+                  ></p-button>
+
+                  <p-button
+                    icon="pi pi-map-marker"
+                    [routerLink]="['/entregas', entrega.id]"
+                    severity="success"
+                    size="small"
+                    [text]="true"
+                    pTooltip="Rastrear entrega"
+                    aria-label="Rastrear entrega"
+                  ></p-button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="9" class="empty-message">
+                <div class="empty-content">
+                  <i class="pi pi-inbox" aria-hidden="true"></i>
+                  <h4>Nenhuma entrega encontrada</h4>
+                  <p>Não há entregas que correspondam aos filtros aplicados.</p>
+                  <p-button
+                    label="Criar Primeira Entrega"
+                    icon="pi pi-plus"
+                    routerLink="/entregas/nova"
+                    severity="primary"
+                  ></p-button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </p-card>
+  </div>
+</div>

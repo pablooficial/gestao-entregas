@@ -1,0 +1,255 @@
+<!-- Header da página -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Entregas em Rota</h1>
+        <p>Acompanhe as entregas que estão sendo realizadas em tempo real</p>
+      </div>
+      <div class="header-actions">
+        <p-button
+          label="Atualizar"
+          icon="pi pi-refresh"
+          severity="primary"
+          (onClick)="recarregarEntregas()"
+          [loading]="loading()"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Cards de estatísticas -->
+  <div class="stats-grid" *ngIf="estatisticasEmRota()">
+    <div class="stat-card total-em-rota">
+      <div class="stat-icon">
+        <i class="pi pi-truck" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">
+          {{ estatisticasEmRota().totalEmRota }}
+        </div>
+        <div class="stat-label">Total em Rota</div>
+      </div>
+    </div>
+
+    <div class="stat-card entregas-hoje">
+      <div class="stat-icon">
+        <i class="pi pi-calendar-check" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">
+          {{ estatisticasEmRota().entregasHoje }}
+        </div>
+        <div class="stat-label">Entregas Hoje</div>
+      </div>
+    </div>
+
+    <div class="stat-card tempo-medio">
+      <div class="stat-icon">
+        <i class="pi pi-clock" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">
+          {{ estatisticasEmRota().tempoMedioEntrega }}h
+        </div>
+        <div class="stat-label">Tempo Médio</div>
+      </div>
+    </div>
+
+    <div class="stat-card entregadores">
+      <div class="stat-icon">
+        <i class="pi pi-users" aria-hidden="true"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">
+          {{ estatisticasEmRota().entregadoresAtivos }}
+        </div>
+        <div class="stat-label">Entregadores Ativos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de entregas em rota -->
+  <div class="deliveries-section">
+    <p-card styleClass="deliveries-card">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <h3>Entregas em Andamento</h3>
+          <div class="header-actions">
+            <p-button
+              icon="pi pi-refresh"
+              [text]="true"
+              (onClick)="recarregarEntregas()"
+              pTooltip="Atualizar"
+              [loading]="loading()"
+            ></p-button>
+          </div>
+        </div>
+      </ng-template>
+
+      <div class="deliveries-content" *ngIf="!loading(); else loadingTemplate">
+        <div class="deliveries-grid">
+          <div
+            class="delivery-card"
+            *ngFor="let entrega of entregasEmRota()"
+            (click)="verDetalhes(entrega)"
+          >
+            <div class="delivery-header">
+              <div class="delivery-id">
+                <strong>#{{ entrega.id }}</strong>
+              </div>
+              <div class="delivery-status">
+                <p-tag
+                  [value]="entrega.status"
+                  severity="success"
+                  [rounded]="true"
+                ></p-tag>
+              </div>
+            </div>
+
+            <div class="delivery-info">
+              <div class="info-row">
+                <label>Cliente:</label>
+                <span>{{ entrega.cliente.nome }}</span>
+              </div>
+
+              <div class="info-row">
+                <label>Endereço:</label>
+                <span
+                  >{{ entrega.endereco.logradouro }},
+                  {{ entrega.endereco.numero }}</span
+                >
+              </div>
+
+              <div class="info-row">
+                <label>Cidade:</label>
+                <span
+                  >{{ entrega.endereco.cidade }} -
+                  {{ entrega.endereco.estado }}</span
+                >
+              </div>
+
+              <div class="info-row">
+                <label>Produto:</label>
+                <span>{{ entrega.produto.nome }}</span>
+              </div>
+
+              <div class="info-row">
+                <label>Valor:</label>
+                <span class="valor">{{
+                  entrega.valorTotal | currency : "BRL"
+                }}</span>
+              </div>
+            </div>
+
+            <div class="delivery-footer">
+              <div class="delivery-time">
+                <i class="pi pi-clock" aria-hidden="true"></i>
+                <span
+                  >Previsão:
+                  {{ entrega.dataEstimadaEntrega | date : "dd/MM HH:mm" }}</span
+                >
+              </div>
+
+              <div class="delivery-actions">
+                <p-button
+                  icon="pi pi-eye"
+                  [text]="true"
+                  severity="info"
+                  size="small"
+                  pTooltip="Ver detalhes"
+                  (click)="verDetalhes(entrega); $event.stopPropagation()"
+                ></p-button>
+
+                <p-button
+                  icon="pi pi-phone"
+                  [text]="true"
+                  severity="success"
+                  size="small"
+                  pTooltip="Ligar para cliente"
+                  (click)="ligarCliente(entrega); $event.stopPropagation()"
+                ></p-button>
+
+                <p-button
+                  icon="pi pi-map-marker"
+                  [text]="true"
+                  severity="warning"
+                  size="small"
+                  pTooltip="Ver no mapa"
+                  (click)="verNoMapa(entrega); $event.stopPropagation()"
+                ></p-button>
+              </div>
+            </div>
+
+            <div class="delivery-progress" *ngIf="entrega.entregador">
+              <div class="entregador-info">
+                <i class="pi pi-user" aria-hidden="true"></i>
+                <span>{{ entrega.entregador.nome }}</span>
+              </div>
+              <div
+                class="entregador-veiculo"
+                *ngIf="entrega.entregador.veiculo"
+              >
+                <i class="pi pi-car" aria-hidden="true"></i>
+                <span>{{ entrega.entregador.veiculo }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado vazio -->
+        <div class="empty-state" *ngIf="entregasEmRota().length === 0">
+          <i
+            class="pi pi-truck"
+            style="font-size: 4rem; color: var(--gray-400)"
+          ></i>
+          <h4>Nenhuma entrega em rota</h4>
+          <p>No momento não há entregas sendo realizadas.</p>
+          <p-button
+            label="Ver Todas as Entregas"
+            icon="pi pi-list"
+            routerLink="/entregas"
+            severity="primary"
+          ></p-button>
+        </div>
+      </div>
+
+      <ng-template #loadingTemplate>
+        <div class="loading-container">
+          <i
+            class="pi pi-spin pi-spinner"
+            style="font-size: 2rem; color: var(--primary-500)"
+          ></i>
+          <p>Carregando entregas em rota...</p>
+        </div>
+      </ng-template>
+    </p-card>
+  </div>
+
+  <!-- Mapa de entregas (placeholder) -->
+  <div class="map-section">
+    <p-card styleClass="map-card">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <i class="pi pi-map" aria-hidden="true"></i>
+          <span>Mapa de Entregas</span>
+        </div>
+      </ng-template>
+
+      <div class="map-placeholder">
+        <i
+          class="pi pi-map"
+          style="font-size: 3rem; color: var(--gray-400)"
+        ></i>
+        <h4>Mapa de Entregas</h4>
+        <p>Visualização do mapa será implementada em breve.</p>
+        <p>Mostrará a localização dos entregadores e rotas de entrega.</p>
+      </div>
+    </p-card>
+  </div>
+</div>
+
+<!-- Toast para mensagens -->
+<p-toast></p-toast>

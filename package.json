@@ -1,0 +1,68 @@
+{
+  "name": "sistema-entregas",
+  "version": "1.0.0",
+  "description": "Sistema moderno de gerenciamento de entregas desenvolvido com Angular 18",
+  "keywords": [
+    "angular",
+    "entregas",
+    "logística",
+    "typescript",
+    "primeng"
+  ],
+  "author": "Sistema de Entregas",
+  "license": "MIT",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --host 0.0.0.0 --port 4200",
+    "build": "ng build",
+    "build:prod": "ng build --configuration production",
+    "build:dev": "ng build --configuration development",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "test:watch": "ng test --watch",
+    "test:coverage": "ng test --code-coverage",
+    "lint": "ng lint",
+    "lint:fix": "ng lint --fix",
+    "e2e": "ng e2e",
+    "analyze": "ng build --stats-json && webpack-bundle-analyzer dist/sistema-entregas/stats.json",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
+    "serve:prod": "ng serve --configuration production",
+    "serve:dev": "ng serve --configuration development"
+  },
+  "dependencies": {
+    "@angular/animations": "^18.2.13",
+    "@angular/common": "^18.2.13",
+    "@angular/core": "^18.2.13",
+    "@angular/forms": "^18.2.13",
+    "@angular/platform-browser": "^18.2.13",
+    "@angular/platform-browser-dynamic": "^18.2.13",
+    "@angular/router": "^18.2.13",
+    "chart.js": "^4.5.0",
+    "primeicons": "^7.0.0",
+    "primeng": "^17.18.15",
+    "rxjs": "^7.8.2",
+    "zone.js": "^0.14.10"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^18.2.20",
+    "@angular/cli": "^18.2.20",
+    "@angular/compiler-cli": "^18.2.13",
+    "@types/node": "^20.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "5.4",
+    "webpack-bundle-analyzer": "^4.10.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seu-usuario/sistema-entregas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/seu-usuario/sistema-entregas/issues"
+  },
+  "homepage": "https://github.com/seu-usuario/sistema-entregas#readme"
+}

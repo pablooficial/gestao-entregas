@@ -1,0 +1,67 @@
+<div class="app-container">
+  <!-- Header com navegação -->
+  <header class="app-header">
+    <p-menubar [model]="menuItems()" styleClass="app-menubar">
+      <ng-template pTemplate="start">
+        <div class="app-logo">
+          <i class="pi pi-truck" aria-hidden="true"></i>
+          <span class="logo-text">Sistema de Entregas</span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="end">
+        <div class="header-actions">
+          <p-button
+            icon="pi pi-bell"
+            [text]="true"
+            severity="secondary"
+            size="small"
+            pTooltip="Notificações"
+            aria-label="Notificações"
+          ></p-button>
+          <p-button
+            icon="pi pi-user"
+            [text]="true"
+            severity="secondary"
+            size="small"
+            pTooltip="Perfil do usuário"
+            aria-label="Perfil do usuário"
+          ></p-button>
+        </div>
+      </ng-template>
+    </p-menubar>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main class="main-content" role="main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Sistema de Entregas</h4>
+          <p>Gerenciamento inteligente de logística e entregas</p>
+        </div>
+        <div class="footer-section">
+          <h4>Suporte</h4>
+          <p>contato&#64;sistemaentregas.com</p>
+          <p>(11) 9999-9999</p>
+        </div>
+        <div class="footer-section">
+          <h4>Versão</h4>
+          <p>{{ appVersion() }}</p>
+          <p>{{ currentYear() }}</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>
+          &copy; {{ currentYear() }} Sistema de Entregas. Todos os direitos
+          reservados.
+        </p>
+      </div>
+    </div>
+  </footer>
+</div>

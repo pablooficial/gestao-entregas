@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Executar linting antes do commit
+npm run lint:fix
+
+# Executar testes unitários
+npm test -- --watch=false --browsers=ChromeHeadless
+
+# Verificar se não há erros de build
+npm run build:dev

@@ -1,0 +1,155 @@
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.app-logo i {
+  font-size: 1.5rem;
+  color: var(--primary-500);
+}
+
+.logo-text {
+  background: linear-gradient(135deg, var(--primary-500) 0%, var(--secondary-500) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.main-content {
+  flex: 1;
+  min-height: calc(100vh - 140px);
+  padding: var(--spacing-lg) 0;
+}
+
+.app-footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-light);
+  padding: var(--spacing-xl) 0 var(--spacing-lg);
+  margin-top: auto;
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+}
+
+.footer-section h4 {
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-sm);
+  font-size: 1.1rem;
+}
+
+.footer-section p {
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-xs);
+  font-size: 0.9rem;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--border-light);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .app-logo {
+    font-size: 1rem;
+  }
+
+  .app-logo i {
+    font-size: 1.25rem;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+    text-align: center;
+  }
+
+  .header-actions {
+    gap: var(--spacing-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .app-logo .logo-text {
+    display: none;
+  }
+
+  .main-content {
+    padding: var(--spacing-md) 0;
+  }
+}
+
+/* Estilos do PrimeNG */
+:host ::ng-deep .app-menubar {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+:host ::ng-deep .p-menubar .p-menubar-root-list > .p-menuitem > .p-menuitem-link {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+:host ::ng-deep .p-menubar .p-menubar-root-list > .p-menuitem > .p-menuitem-link:hover {
+  background-color: var(--primary-50);
+  color: var(--primary-600);
+}
+
+:host ::ng-deep .p-menubar .p-menubar-root-list > .p-menuitem.p-highlight > .p-menuitem-link {
+  background-color: var(--primary-100);
+  color: var(--primary-700);
+}
+
+:host ::ng-deep .p-button.p-button-text {
+  color: var(--text-secondary);
+}
+
+:host ::ng-deep .p-button.p-button-text:hover {
+  background-color: var(--gray-100);
+  color: var(--text-primary);
+}
+
+
+
+
+
+
+

@@ -1,0 +1,287 @@
+<!-- Header da página -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Lista de Entregas</h1>
+        <p>Gerencie todas as entregas do sistema</p>
+      </div>
+      <div class="header-actions">
+        <p-button
+          label="Nova Entrega"
+          icon="pi pi-plus"
+          routerLink="/entregas/nova"
+          severity="primary"
+          size="large"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Filtros -->
+  <div class="filters-section">
+    <p-card styleClass="p-card-shadow">
+      <div class="filters-grid">
+        <div class="filter-item">
+          <label for="busca" class="filter-label">Buscar</label>
+          <p-inputGroup [style]="{ width: '100%' }">
+            <p-inputGroupAddon>
+              <i class="pi pi-search"></i>
+            </p-inputGroupAddon>
+            <input
+              pInputText
+              id="busca"
+              placeholder="Cliente, código ou rastreamento..."
+              [(ngModel)]="filtros().busca"
+              (input)="aplicarFiltros()"
+              style="width: 100%"
+            />
+            <p-inputGroupAddon>
+              <p-button
+                icon="pi pi-filter"
+                [text]="true"
+                severity="secondary"
+                pTooltip="Filtros avançados"
+                (onClick)="mostrarFiltrosAvancados()"
+              >
+              </p-button>
+            </p-inputGroupAddon>
+          </p-inputGroup>
+        </div>
+
+        <div class="filter-item">
+          <label for="status" class="filter-label">Status</label>
+          <p-inputGroup [style]="{ width: '100%' }">
+            <p-inputGroupAddon>
+              <i class="pi pi-tag"></i>
+            </p-inputGroupAddon>
+            <p-dropdown
+              [options]="statusOptions"
+              [(ngModel)]="filtros().status"
+              placeholder="Todos os status"
+              (onChange)="aplicarFiltros()"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="true"
+              [filter]="true"
+              [style]="{ width: '100%' }"
+            ></p-dropdown>
+          </p-inputGroup>
+        </div>
+
+        <div class="filter-item">
+          <label for="prioridade" class="filter-label">Prioridade</label>
+          <p-inputGroup [style]="{ width: '100%' }">
+            <p-inputGroupAddon>
+              <i class="pi pi-exclamation-triangle"></i>
+            </p-inputGroupAddon>
+            <p-dropdown
+              [options]="prioridadeOptions"
+              [(ngModel)]="filtros().prioridade"
+              placeholder="Todas as prioridades"
+              (onChange)="aplicarFiltros()"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="true"
+              [filter]="true"
+              [style]="{ width: '100%' }"
+            ></p-dropdown>
+          </p-inputGroup>
+        </div>
+
+        <div class="filter-item">
+          <label for="cidade" class="filter-label">Cidade</label>
+          <p-inputGroup [style]="{ width: '100%' }">
+            <p-inputGroupAddon>
+              <i class="pi pi-map-marker"></i>
+            </p-inputGroupAddon>
+            <input
+              pInputText
+              id="cidade"
+              placeholder="Filtrar por cidade..."
+              [(ngModel)]="filtros().cidade"
+              (input)="aplicarFiltros()"
+              style="width: 100%"
+            />
+            <p-inputGroupAddon>
+              <p-button
+                icon="pi pi-list"
+                [text]="true"
+                severity="info"
+                pTooltip="Ver cidades disponíveis"
+                (onClick)="mostrarCidadesDisponiveis()"
+              >
+              </p-button>
+            </p-inputGroupAddon>
+          </p-inputGroup>
+        </div>
+
+        <div class="filter-actions">
+          <p-button
+            label="Limpar"
+            icon="pi pi-times"
+            severity="secondary"
+            (onClick)="limparFiltros()"
+            [outlined]="true"
+          ></p-button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Tabela de entregas -->
+  <div class="table-section">
+    <p-card styleClass="p-card-shadow">
+      <ng-template pTemplate="header">
+        <div class="table-header">
+          <h3>Entregas ({{ entregasFiltradas().length }})</h3>
+          <div class="table-actions">
+            <p-button
+              icon="pi pi-refresh"
+              [text]="true"
+              (onClick)="recarregarEntregas()"
+              pTooltip="Recarregar"
+              [loading]="loading()"
+            ></p-button>
+          </div>
+        </div>
+      </ng-template>
+
+      <div class="table-container" *ngIf="!loading(); else loadingTemplate">
+        <p-table
+          [value]="entregasFiltradas()"
+          [paginator]="true"
+          [rows]="10"
+          [showCurrentPageReport]="true"
+          [tableStyle]="{ 'min-width': '50rem' }"
+          [loading]="loading()"
+          [globalFilterFields]="['cliente.nome', 'codigoRastreamento', 'id']"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entregas"
+          [rowsPerPageOptions]="[5, 10, 25, 50]"
+          styleClass="p-datatable-sm"
+        >
+          <!-- Coluna ID -->
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width: 80px">ID</th>
+              <th style="width: 150px">Código</th>
+              <th>Cliente</th>
+              <th style="width: 120px">Status</th>
+              <th style="width: 120px">Prioridade</th>
+              <th style="width: 120px">Data Envio</th>
+              <th style="width: 120px">Previsão</th>
+              <th style="width: 120px">Valor</th>
+              <th style="width: 100px">Ações</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-entrega>
+            <tr>
+              <td>
+                <strong>{{ entrega.id }}</strong>
+              </td>
+              <td>
+                <code class="codigo-rastreamento">{{
+                  entrega.codigoRastreamento
+                }}</code>
+              </td>
+              <td>
+                <div class="cliente-info">
+                  <div class="cliente-nome">{{ entrega.cliente.nome }}</div>
+                  <div class="cliente-contato">
+                    {{ entrega.cliente.telefone }}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p-tag
+                  [value]="entrega.status"
+                  [severity]="getStatusSeverity(entrega.status)"
+                  [rounded]="true"
+                ></p-tag>
+              </td>
+              <td>
+                <p-tag
+                  [value]="entrega.prioridade"
+                  [severity]="getPrioridadeSeverity(entrega.prioridade)"
+                  [rounded]="true"
+                ></p-tag>
+              </td>
+              <td>{{ entrega.dataEnvio | date : "dd/MM/yyyy" }}</td>
+              <td>{{ entrega.dataEstimadaEntrega | date : "dd/MM/yyyy" }}</td>
+              <td>
+                <strong>{{ entrega.valorTotal | currency : "BRL" }}</strong>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <p-button
+                    icon="pi pi-eye"
+                    [text]="true"
+                    severity="info"
+                    size="small"
+                    [routerLink]="['/entregas', entrega.id]"
+                    pTooltip="Ver detalhes"
+                  ></p-button>
+
+                  <p-button
+                    icon="pi pi-pencil"
+                    [text]="true"
+                    severity="warning"
+                    size="small"
+                    (onClick)="editarEntrega(entrega)"
+                    pTooltip="Editar"
+                  ></p-button>
+
+                  <p-button
+                    icon="pi pi-trash"
+                    [text]="true"
+                    severity="danger"
+                    size="small"
+                    (onClick)="confirmarExclusao(entrega)"
+                    pTooltip="Excluir"
+                  ></p-button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="9" class="text-center">
+                <div class="empty-state">
+                  <i
+                    class="pi pi-box"
+                    style="font-size: 3rem; color: var(--gray-400)"
+                  ></i>
+                  <h4>Nenhuma entrega encontrada</h4>
+                  <p>Não há entregas que correspondam aos filtros aplicados.</p>
+                  <p-button
+                    label="Criar Nova Entrega"
+                    icon="pi pi-plus"
+                    routerLink="/entregas/nova"
+                    severity="primary"
+                  ></p-button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <ng-template #loadingTemplate>
+        <div class="loading-container">
+          <i
+            class="pi pi-spin pi-spinner"
+            style="font-size: 2rem; color: var(--primary-500)"
+          ></i>
+          <p>Carregando entregas...</p>
+        </div>
+      </ng-template>
+    </p-card>
+  </div>
+</div>
+
+<!-- Dialog de confirmação -->
+<p-confirmDialog></p-confirmDialog>

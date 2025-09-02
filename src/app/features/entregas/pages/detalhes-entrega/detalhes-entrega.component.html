@@ -1,0 +1,349 @@
+<!-- Header da página -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-content">
+      <div class="header-text">
+        <div class="breadcrumb">
+          <a routerLink="/entregas">Entregas</a>
+          <span class="separator">/</span>
+          <span>Detalhes</span>
+        </div>
+        <h1>Entrega #{{ entrega()?.id }}</h1>
+        <p>
+          {{ entrega()?.cliente?.nome ?? "" }} -
+          {{ entrega()?.codigoRastreamento ?? "" }}
+        </p>
+      </div>
+      <div class="header-actions">
+        <p-button
+          label="Voltar"
+          icon="pi pi-arrow-left"
+          routerLink="/entregas"
+          severity="secondary"
+          [outlined]="true"
+        ></p-button>
+
+        <p-button
+          label="Editar"
+          icon="pi pi-pencil"
+          severity="warning"
+          (onClick)="editarEntrega()"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" *ngIf="!loading(); else loadingTemplate">
+  <div class="details-grid">
+    <!-- Informações Principais -->
+    <div class="main-info">
+      <p-card styleClass="info-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <span>Informações da Entrega</span>
+          </div>
+        </ng-template>
+
+        <div class="info-content">
+          <div class="info-row">
+            <div class="info-item">
+              <label>Status</label>
+              <p-tag
+                [value]="entrega()?.status"
+                [severity]="getStatusSeverity(entrega()?.status)"
+                [rounded]="true"
+              ></p-tag>
+            </div>
+
+            <div class="info-item">
+              <label>Prioridade</label>
+              <p-tag
+                [value]="entrega()?.prioridade"
+                [severity]="getPrioridadeSeverity(entrega()?.prioridade)"
+                [rounded]="true"
+              ></p-tag>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-item">
+              <label>Código de Rastreamento</label>
+              <code class="codigo-rastreamento">{{
+                entrega()?.codigoRastreamento
+              }}</code>
+            </div>
+
+            <div class="info-item">
+              <label>Valor Total</label>
+              <span class="valor-total">{{
+                entrega()?.valorTotal | currency : "BRL"
+              }}</span>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-item">
+              <label>Data de Envio</label>
+              <span>{{ entrega()?.dataEnvio | date : "dd/MM/yyyy" }}</span>
+            </div>
+
+            <div class="info-item">
+              <label>Previsão de Entrega</label>
+              <span>{{
+                entrega()?.dataEstimadaEntrega | date : "dd/MM/yyyy"
+              }}</span>
+            </div>
+          </div>
+
+          <div class="info-row" *ngIf="entrega()?.dataRealEntrega">
+            <div class="info-item">
+              <label>Data Real de Entrega</label>
+              <span>{{
+                entrega()?.dataRealEntrega | date : "dd/MM/yyyy"
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Dados do Cliente -->
+    <div class="client-info">
+      <p-card styleClass="info-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <i class="pi pi-user" aria-hidden="true"></i>
+            <span>Dados do Cliente</span>
+          </div>
+        </ng-template>
+
+        <div class="info-content">
+          <div class="info-item">
+            <label>Nome</label>
+            <span>{{ entrega()?.cliente?.nome ?? "" }}</span>
+          </div>
+
+          <div class="info-item">
+            <label>E-mail</label>
+            <span>{{ entrega()?.cliente?.email ?? "" }}</span>
+          </div>
+
+          <div class="info-item">
+            <label>Telefone</label>
+            <span>{{ entrega()?.cliente?.telefone ?? "" }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="entrega()?.cliente?.documento">
+            <label>Documento</label>
+            <span>{{ entrega()?.cliente?.documento }}</span>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Endereço de Entrega -->
+    <div class="address-info">
+      <p-card styleClass="info-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            <span>Endereço de Entrega</span>
+          </div>
+        </ng-template>
+
+        <div class="info-content">
+          <div class="address-text">
+            {{ entrega()?.endereco?.logradouro ?? "" }},
+            {{ entrega()?.endereco?.numero ?? "" }}
+            <span *ngIf="entrega()?.endereco?.complemento"
+              >- {{ entrega()?.endereco?.complemento }}</span
+            >
+          </div>
+
+          <div class="address-text">
+            {{ entrega()?.endereco?.bairro ?? "" }}
+          </div>
+
+          <div class="address-text">
+            {{ entrega()?.endereco?.cidade ?? "" }} -
+            {{ entrega()?.endereco?.estado ?? "" }}
+          </div>
+
+          <div class="address-text">
+            CEP: {{ entrega()?.endereco?.cep ?? "" }}
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Dados do Produto -->
+    <div class="product-info">
+      <p-card styleClass="info-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <i class="pi pi-box" aria-hidden="true"></i>
+            <span>Dados do Produto</span>
+          </div>
+        </ng-template>
+
+        <div class="info-content">
+          <div class="info-item">
+            <label>Nome</label>
+            <span>{{ entrega()?.produto?.nome ?? "" }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="entrega()?.produto?.descricao">
+            <label>Descrição</label>
+            <span>{{ entrega()?.produto?.descricao }}</span>
+          </div>
+
+          <div class="info-row">
+            <div class="info-item" *ngIf="entrega()?.produto?.peso">
+              <label>Peso</label>
+              <span>{{ entrega()?.produto?.peso }} kg</span>
+            </div>
+
+            <div class="info-item">
+              <label>Valor</label>
+              <span>{{ entrega()?.produto?.valor | currency : "BRL" }}</span>
+            </div>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Histórico da Entrega -->
+    <div class="history-info">
+      <p-card styleClass="info-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <i class="pi pi-history" aria-hidden="true"></i>
+            <span>Histórico da Entrega</span>
+          </div>
+        </ng-template>
+
+        <div class="history-content">
+          <p-timeline [value]="entrega()?.historico" layout="vertical">
+            <ng-template pTemplate="content" let-event>
+              <div class="timeline-item">
+                <div class="timeline-header">
+                  <span class="timeline-date">{{
+                    event.data | date : "dd/MM/yyyy HH:mm"
+                  }}</span>
+                  <span class="timeline-user" *ngIf="event.usuario">{{
+                    event.usuario
+                  }}</span>
+                </div>
+                <div class="timeline-status">{{ event.status }}</div>
+                <div class="timeline-observation" *ngIf="event.observacao">
+                  {{ event.observacao }}
+                </div>
+              </div>
+            </ng-template>
+          </p-timeline>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Ações da Entrega -->
+    <div class="actions-info">
+      <p-card styleClass="info-card">
+        <ng-template pTemplate="header">
+          <div class="card-header">
+            <i class="pi pi-cog" aria-hidden="true"></i>
+            <span>Ações</span>
+          </div>
+        </ng-template>
+
+        <div class="actions-content">
+          <div class="action-section">
+            <h4>Atualizar Status</h4>
+            <div class="status-update-form">
+              <div class="form-field">
+                <label for="novoStatus">Novo Status</label>
+                <p-dropdown
+                  id="novoStatus"
+                  [options]="statusOptions"
+                  [(ngModel)]="novoStatus"
+                  placeholder="Selecione o novo status"
+                  [style]="{ width: '100%' }"
+                ></p-dropdown>
+              </div>
+
+              <div class="form-field">
+                <label for="observacao">Observação</label>
+                <textarea
+                  pInputTextarea
+                  id="observacao"
+                  [(ngModel)]="observacaoStatus"
+                  placeholder="Digite uma observação sobre a mudança de status..."
+                  [rows]="3"
+                ></textarea>
+              </div>
+
+              <p-button
+                label="Atualizar Status"
+                icon="pi pi-check"
+                severity="primary"
+                (onClick)="atualizarStatus()"
+                [disabled]="!novoStatus || loading()"
+                [loading]="loading()"
+              ></p-button>
+            </div>
+          </div>
+
+          <div class="action-section">
+            <h4>Outras Ações</h4>
+            <div class="action-buttons">
+              <p-button
+                label="Imprimir Etiqueta"
+                icon="pi pi-print"
+                severity="info"
+                [outlined]="true"
+                (onClick)="imprimirEtiqueta()"
+              ></p-button>
+
+              <p-button
+                label="Enviar E-mail"
+                icon="pi pi-envelope"
+                severity="success"
+                [outlined]="true"
+                (onClick)="enviarEmail()"
+              ></p-button>
+
+              <p-button
+                label="Cancelar Entrega"
+                icon="pi pi-times"
+                severity="danger"
+                [outlined]="true"
+                (onClick)="confirmarCancelamento()"
+                *ngIf="
+                  entrega()?.status !== 'Cancelada' &&
+                  entrega()?.status !== 'Entregue'
+                "
+              ></p-button>
+            </div>
+          </div>
+        </div>
+      </p-card>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <i
+      class="pi pi-spin pi-spinner"
+      style="font-size: 2rem; color: var(--primary-500)"
+    ></i>
+    <p>Carregando detalhes da entrega...</p>
+  </div>
+</ng-template>
+
+<!-- Toast para mensagens -->
+<p-toast></p-toast>
+
+<!-- Dialog de confirmação -->
+<p-confirmDialog></p-confirmDialog>
